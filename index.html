@@ -6,88 +6,83 @@
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Expense Tracker</title>
+<title>My Expenses</title>
 <style>
   :root { --ink:#1e1b4b; --brand:#4f46e5; --brand2:#7c3aed; --bg:#eef0fb; }
   * { box-sizing: border-box; }
   body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
-  header { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; padding: 22px 16px 70px; text-align: center; }
-  header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
-  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
-  main { max-width: 480px; margin: -52px auto 0; padding: 0 12px 24px; }
+  header { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; padding: 26px 16px 66px; text-align: center; }
+  header .label { margin: 0; font-size: 13px; opacity: .85; letter-spacing: .5px; text-transform: uppercase; }
+  header .balance { margin: 6px 0 4px; font-size: 46px; font-weight: 800; }
+  header .sub { margin: 0; font-size: 14px; opacity: .9; }
+  main { max-width: 440px; margin: -46px auto 0; padding: 0 12px 28px; }
   h2 { font-size: 16px; margin: 0 0 10px; }
   .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(30,27,75,.08); }
-  .row { display: flex; gap: 8px; }
-  .row > * { flex: 1; min-width: 0; }
-  .box { text-align: center; border-radius: 14px; padding: 12px 4px; color: #fff; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
-  .box b { display: block; font-size: 21px; margin-top: 2px; }
-  .green { background: linear-gradient(135deg,#16a34a,#22c55e); }
-  .red { background: linear-gradient(135deg,#dc2626,#f87171); }
-  .blue { background: linear-gradient(135deg,#2563eb,#60a5fa); }
-  input, select, button { width: 100%; font-size: 16px; padding: 11px 12px; margin: 4px 0; border: 1px solid #d4d7ee; border-radius: 10px; background: #fafaff; color: var(--ink); font-family: inherit; }
-  input:focus, select:focus { outline: 2px solid var(--brand); border-color: transparent; }
-  button { background: var(--brand); color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+  input, button { width: 100%; font-size: 17px; padding: 13px 12px; margin: 5px 0; border: 1px solid #d4d7ee; border-radius: 10px; background: #fafaff; color: var(--ink); font-family: inherit; }
+  input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+  button { background: var(--brand); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
   button.light { background: #e0e2f8; color: var(--brand); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td, th { padding: 8px 4px; border-bottom: 1px solid #eceefa; text-align: left; }
-  td.amt, th.amt { text-align: right; font-weight: 600; }
-  .del { width: auto; padding: 2px 9px; background: #fee2e2; color: #b91c1c; margin: 0; border-radius: 8px; }
+  .date-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .date-row label { font-size: 13px; color: #6b6f99; white-space: nowrap; }
+  .date-row input { width: auto; flex: 1; font-size: 14px; padding: 8px 10px; margin: 0; }
+  ul.exp { list-style: none; margin: 0; padding: 0; }
+  ul.exp li { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid #eceefa; }
+  ul.exp li:last-child { border-bottom: 0; }
+  .exp-main { flex: 1; min-width: 0; }
+  .exp-reason { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .exp-date { font-size: 12px; color: #6b6f99; }
+  .exp-amt { font-size: 16px; font-weight: 700; }
+  .del { width: auto; padding: 4px 11px; background: #fee2e2; color: #b91c1c; margin: 0; border-radius: 8px; font-size: 14px; }
+  .empty { text-align: center; color: #6b6f99; font-size: 14px; padding: 14px 0; }
+  details summary { font-size: 14px; color: #6b6f99; cursor: pointer; padding: 4px 0; }
   .small { font-size: 12px; color: #6b6f99; }
-  .note { text-align: center; margin: 4px 0 14px; }
+  .tools-row { display: flex; gap: 8px; }
+  .tools-row button { font-size: 13px; font-weight: 600; padding: 9px 8px; }
+  .note { text-align: center; margin: 10px 0 0; }
 </style>
 </head>
 <body>
-<header><h1>My Expense Tracker</h1><p>Daily spending, simple and clear</p></header>
+<header>
+  <p class="label">Balance</p>
+  <p class="balance" id="balance">₹0</p>
+  <p class="sub">Received <span id="received">₹0</span> &middot; Spent <span id="spent">₹0</span></p>
+</header>
 <main>
-
-  <div class="row">
-    <div class="box green">Received<b id="received">0</b></div>
-    <div class="box red">Spent<b id="spent">0</b></div>
-    <div class="box blue">Balance<b id="balance">0</b></div>
-  </div>
-  <p class="small note">Spent = PG rent + daily expenses. Data is saved only in this phone's browser.</p>
-
-  <div class="card">
-    <h2>Money</h2>
-    <label class="small">Money received (total)</label>
-    <input id="inReceived" type="number" inputmode="numeric">
-    <label class="small">PG rent paid</label>
-    <input id="inRent" type="number" inputmode="numeric">
-    <button class="light" id="saveMoney">Save money</button>
-  </div>
 
   <div class="card">
     <h2>Add expense</h2>
-    <div class="row">
+    <input id="reason" placeholder="What? (Tea, Bus fare, Lunch...)" autocomplete="off">
+    <input id="amount" type="number" inputmode="numeric" placeholder="How much? (Rs)">
+    <div class="date-row">
+      <label for="date">Date</label>
       <input id="date" type="date">
-      <input id="time" type="time">
     </div>
-    <input id="reason" placeholder="Reason (Tea, Chicken Rice, Bus Fare...)">
-    <input id="place" placeholder="Place">
-    <select id="category">
-      <option value="">Category (auto from reason)</option>
-      <option>Tea/Coffee</option><option>Food</option><option>Bus</option>
-      <option>Daily needs</option><option>Others</option>
-    </select>
-    <input id="amount" type="number" inputmode="numeric" placeholder="Amount (Rs)">
     <button id="add">Add</button>
   </div>
 
   <div class="card">
-    <h2>Category totals</h2>
-    <table id="cats"></table>
+    <h2>Expenses</h2>
+    <ul class="exp" id="list"></ul>
+    <button class="light" id="showAll" hidden>Show all</button>
   </div>
 
   <div class="card">
-    <h2>All expenses (<span id="count">0</span>)</h2>
-    <table id="list"></table>
+    <details id="settings">
+      <summary>Settings: money received, PG rent</summary>
+      <label class="small">Money received (total)</label>
+      <input id="inReceived" type="number" inputmode="numeric">
+      <label class="small">PG rent paid</label>
+      <input id="inRent" type="number" inputmode="numeric">
+      <button class="light" id="saveMoney">Save</button>
+    </details>
   </div>
 
-  <div class="card">
-    <button id="export">Export CSV</button>
+  <div class="tools-row">
+    <button class="light" id="export">Export CSV</button>
     <button class="light" id="importBtn">Import CSV</button>
     <input id="importFile" type="file" accept=".csv" hidden>
   </div>
+  <p class="small note">Spent = PG rent + daily expenses. Data is saved only in this phone's browser.</p>
 </main>
 
 <script>
@@ -98,45 +93,53 @@ var data = JSON.parse(localStorage.getItem(KEY) || '{"received":0,"rent":0,"rows
 function save() { localStorage.setItem(KEY, JSON.stringify(data)); render(); }
 function $(id) { return document.getElementById(id); }
 
-// Guess the category from the reason text.
+// Format a number as rupees, Indian style: 13291 -> ₹13,291
+function rs(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+
+// Guess the category from the reason text (kept for the CSV export).
 function guess(reason) {
   var r = reason.toLowerCase();
   if (/tea|coff|cof/.test(r)) return "Tea/Coffee";
   if (/bus|fair|fare|auto|train/.test(r)) return "Bus";
-  if (/rice|puff|snack|banana|bisk|choco|food|biryani|egg/.test(r)) return "Food";
+  if (/rice|puff|snack|banana|bisk|choco|food|biryani|egg|lunch|dinner|meals/.test(r)) return "Food";
   if (/soap|brush|bruch|colgate|shampoo|surf|kullai|dmart|plate|bottle|oil/.test(r)) return "Daily needs";
   return "Others";
 }
 
+// Show a saved date (yyyy-mm-dd) as "8 Dec".
+function shortDate(d) {
+  var p = String(d || "").split("-");
+  if (p.length !== 3) return d || "";
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return Number(p[2]) + " " + (months[Number(p[1]) - 1] || "");
+}
+
+var showAll = false;
+
 function render() {
-  var total = 0, cats = {};
-  data.rows.forEach(function (x) {
-    total += x.amount;
-    cats[x.category] = (cats[x.category] || 0) + x.amount;
-  });
+  var total = 0;
+  data.rows.forEach(function (x) { total += x.amount; });
   var spent = data.rent + total;
-  $("received").textContent = data.received;
-  $("spent").textContent = spent;
-  $("balance").textContent = data.received - spent;
+  $("received").textContent = rs(data.received);
+  $("spent").textContent = rs(spent);
+  $("balance").textContent = rs(data.received - spent);
   $("inReceived").value = data.received || "";
   $("inRent").value = data.rent || "";
-  $("count").textContent = data.rows.length;
+
+  // Newest expense first; show the latest 10 unless "Show all" was tapped.
+  var list = data.rows.map(function (x, i) { x._i = i; return x; }).reverse();
+  $("showAll").hidden = showAll || list.length <= 10;
+  if (!showAll) list = list.slice(0, 10);
+  $("showAll").textContent = "Show all (" + data.rows.length + ")";
 
   var html = "";
-  ["Tea/Coffee", "Food", "Bus", "Daily needs", "Others"].forEach(function (c) {
-    html += "<tr><td>" + c + '</td><td class="amt">' + (cats[c] || 0) + "</td></tr>";
+  list.forEach(function (x) {
+    html += '<li><div class="exp-main"><div class="exp-reason">' + esc(x.reason || "Expense") + "</div>" +
+      '<div class="exp-date">' + esc(shortDate(x.date)) + "</div></div>" +
+      '<div class="exp-amt">' + rs(x.amount) + "</div>" +
+      '<button class="del" data-i="' + x._i + '">x</button></li>';
   });
-  html += '<tr><th>Total expenses</th><th class="amt">' + total + "</th></tr>";
-  $("cats").innerHTML = html;
-
-  html = "<tr><th>Date</th><th>Reason</th><th class='amt'>Rs</th><th></th></tr>";
-  data.rows.slice().reverse().forEach(function (x) {
-    var i = data.rows.indexOf(x);
-    html += "<tr><td>" + esc(x.date) + "</td><td>" + esc(x.reason) +
-      '<br><span class="small">' + esc(x.place) + " | " + esc(x.category) + "</span></td>" +
-      '<td class="amt">' + x.amount + '</td><td><button class="del" data-i="' + i + '">x</button></td></tr>';
-  });
-  $("list").innerHTML = html;
+  $("list").innerHTML = html || '<div class="empty">No expenses yet. Add one above.</div>';
 }
 
 // Escape text before putting it in the page.
@@ -156,14 +159,17 @@ $("add").onclick = function () {
   var amount = Number($("amount").value);
   if (!amount) { alert("Enter the amount"); return; }
   var reason = $("reason").value.trim();
+  var now = new Date();
   data.rows.push({
-    date: $("date").value, time: $("time").value, reason: reason,
-    place: $("place").value.trim(),
-    category: $("category").value || guess(reason),
+    date: $("date").value || now.toISOString().slice(0, 10),
+    time: ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2),
+    reason: reason, place: "",
+    category: guess(reason),
     amount: amount
   });
-  ["reason", "place", "amount"].forEach(function (id) { $(id).value = ""; });
-  $("category").value = "";
+  $("reason").value = "";
+  $("amount").value = "";
+  $("date").value = now.toISOString().slice(0, 10);
   save();
 };
 
@@ -171,6 +177,8 @@ $("list").onclick = function (e) {
   var i = e.target.getAttribute("data-i");
   if (i !== null && confirm("Delete this expense?")) { data.rows.splice(Number(i), 1); save(); }
 };
+
+$("showAll").onclick = function () { showAll = true; render(); };
 
 // CSV columns: Date,Time,Reason,Place,Category,Amount
 function csvCell(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
